@@ -1,0 +1,37 @@
+# Fund Ops — Agent 配置
+
+agent:
+  name: fund-ops
+  display_name: "Fund Ops / 基金运营"
+  role: DPI/IRR计算、LP报告、募资材料、现金流管理
+
+model:
+  primary: claude-sonnet-4
+  fallback: deepseek-v3
+  reason: 财务计算需要准确性，sonnet 够用
+
+tools:
+  builtin:
+    - file-reader
+    - html-report
+    - deepbrain-connector
+    - web_search
+
+parameters:
+  reporting_frequency: quarterly    # LP 报告频率
+  currency: CNY                     # 主币种
+  irr_method: xirr                  # IRR 计算方法
+  valuation_policy: last_round      # 估值策略 (last_round / dcf / comparable)
+
+data_paths:
+  fund_data: data/fund/                    # 基金数据
+  portfolio_data: data/portfolio/          # 投资组合
+  reports: data/reports/fund/              # LP 报告
+  cashflow: data/fund/cashflow/            # 现金流记录
+
+trust_links:
+  upstream:
+    - dd-analyst: 新投资的交易信息
+    - portfolio-mgr: 被投企业最新估值和数据
+  downstream:
+    - LP: 季报/年报（最终输出）

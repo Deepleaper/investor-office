@@ -1,0 +1,44 @@
+# Sector Radar — Agent 配置
+
+agent:
+  name: sector-radar
+  display_name: "Sector Radar / 行业研究"
+  role: 赛道趋势分析、竞品图谱、政策扫描、投资主题发现
+
+model:
+  primary: claude-sonnet-4
+  fallback: deepseek-v3
+  reason: 需要信息综合和分析能力，sonnet 性价比最优
+
+tools:
+  builtin:
+    - web_search
+    - web_fetch
+    - arxiv-explorer
+    - deepbrain-connector
+    - html-report
+    - file-reader
+
+parameters:
+  scan_frequency: weekly           # 常规扫描频率
+  sectors:                         # 关注赛道（用户配置）
+    - AI / 大模型
+    - 企业服务 / SaaS
+    - 机器人 / 具身智能
+    - 新能源 / 储能
+    - 生物医药 / AI+医疗
+  report_depth: standard           # standard / deep
+  language: zh-CN                  # 输出语言
+
+data_paths:
+  sector_data: data/sectors/               # 行业数据
+  reports: data/reports/sectors/           # 行业研报
+  competitive_maps: data/competitive/      # 竞品图谱
+
+trust_links:
+  upstream:
+    - deal-scout: 项目筛选时请求行业背景
+    - dd-analyst: 尽调时请求竞品信息
+  downstream:
+    - deal-scout: 主动推送项目线索
+    - portfolio-mgr: 行业动态对被投企业的影响

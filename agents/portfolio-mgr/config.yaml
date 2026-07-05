@@ -1,0 +1,38 @@
+# Portfolio Manager — Agent 配置
+
+agent:
+  name: portfolio-mgr
+  display_name: "Portfolio Manager / 投后管理"
+  role: 被投企业跟踪、风险预警、增值服务匹配
+
+model:
+  primary: claude-sonnet-4
+  fallback: deepseek-v3
+  reason: 需要持续跟踪和推理能力，但不需要最强模型
+
+tools:
+  builtin:
+    - web_search
+    - web_fetch
+    - deepbrain-connector
+    - html-report
+    - file-reader
+
+parameters:
+  check_frequency: weekly          # 常规检查频率
+  alert_threshold: amber           # 预警触发级别 (green/amber/red)
+  report_format: dashboard         # 报告格式
+  max_portfolio_size: 50           # 最大跟踪项目数
+
+data_paths:
+  portfolio_data: data/portfolio/          # 被投企业数据
+  reports: data/reports/portfolio/         # 投后报告
+  alerts: data/alerts/                     # 预警记录
+
+trust_links:
+  upstream:
+    - dd-analyst: 完成投资的项目移交
+    - fund-ops: 投资条款和约定
+  downstream:
+    - fund-ops: 投后数据用于基金业绩计算
+    - sector-radar: 被投企业行业信号反馈

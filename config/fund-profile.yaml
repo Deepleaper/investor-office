@@ -1,0 +1,73 @@
+# 基金信息配置
+# Fund Profile Configuration
+
+fund:
+  name: "示例创投基金一期"              # 基金名称
+  name_en: "Demo Venture Fund I"
+  entity: "示例创投管理有限公司"          # 管理人
+  inception_date: "2024-01-01"          # 成立日期
+  fund_size: 500000000                  # 基金规模（元）
+  currency: CNY
+  fund_life: 7                          # 基金期限（年）
+  investment_period: 4                  # 投资期（年）
+
+# 投资策略
+strategy:
+  stage_preference:                     # 投资阶段偏好
+    - 天使轮
+    - Pre-A
+    - A轮
+    - B轮
+  
+  ticket_size:                          # 单笔投资范围（元）
+    min: 5000000                        # 500万
+    max: 50000000                       # 5000万
+    sweet_spot: 15000000                # 甜蜜点 1500万
+  
+  sector_focus:                         # 赛道偏好
+    primary:                            # 核心赛道
+      - AI / 大模型
+      - 企业服务 / SaaS
+      - 机器人 / 具身智能
+    secondary:                          # 关注赛道
+      - 新能源 / 储能
+      - 生物医药 / AI+医疗
+      - 半导体 / 芯片
+    avoid:                              # 不投赛道
+      - 虚拟货币 / Web3
+      - 社交娱乐
+  
+  geography:                            # 地域偏好
+    primary: 中国大陆
+    cities:
+      - 北京
+      - 上海
+      - 深圳
+      - 杭州
+      - 苏州
+    overseas: false                     # 是否投海外
+
+# 团队
+team:
+  gp:
+    - name: "张三"
+      role: "管理合伙人"
+      focus: "AI / 企业服务"
+    - name: "李四"
+      role: "合伙人"
+      focus: "机器人 / 新能源"
+  
+  analysts: 3                           # 分析师人数
+  
+# Deal Scout 配置
+deal_scout:
+  auto_reject_threshold: 40            # 低于此分自动否决（0-100）
+  proceed_dd_threshold: 70             # 高于此分推荐尽调
+  max_bp_per_day: 50                   # 日处理上限
+
+# 费用结构
+economics:
+  management_fee: 0.02                 # 管理费率 2%
+  carry: 0.20                          # 超额收益分成 20%
+  hurdle_rate: 0.08                    # 门槛收益率 8%
+  gp_commitment: 0.01                  # GP 跟投比例 1%

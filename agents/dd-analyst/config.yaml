@@ -1,0 +1,87 @@
+# DD Analyst — Agent 配置
+
+agent:
+  name: dd-analyst
+  display_name: "DD Analyst 📊"
+  description: "尽职调查工位 — 财务/技术/市场/法律四维分析"
+
+# LLM 配置
+model:
+  primary: claude-opus-4-20250514
+  fallback: o3
+  reasoning: |
+    尽调需要最强推理能力——财务分析需要精准，法律风险需要严谨，
+    技术评估需要深度。这是不能省的环节，一个遗漏的风险可能导致数千万损失。
+    Claude Opus 4 的深度推理和长文档理解最适合这个场景。
+
+# 参数配置
+parameters:
+  max_tokens: 16384
+  temperature: 0.2          # 极低——尽调需要最高一致性和精确度
+  top_p: 0.85
+  thinking: extended        # 开启 extended thinking，复杂推理需要
+
+# Token 预算
+budget:
+  per_dd: 100000            # 单次尽调的 token 上限（含四个维度）
+  per_dimension: 30000      # 单维度上限
+  daily_cap: 300000         # 日上限（同时最多 3 个项目）
+
+# 工具/技能
+skills:
+  - file-reader             # 财报、合同、技术文档解析
+  - deepbrain-connector     # 历史尽调经验和行业 benchmark
+  - html-report             # 格式化尽调报告
+
+tools:
+  - web_search              # 工商、诉讼、专利、行业数据
+  - web_fetch               # 深度信息获取
+  - read                    # 读取项目材料和配置
+  - write                   # 写入尽调报告
+  - exec                    # Python 数值计算（财务模型、估值）
+
+# 输入配置
+input:
+  accepted_files:
+    - "*.pdf"               # 财报、合同
+    - "*.xlsx"              # 财务数据
+    - "*.docx"              # 技术文档、法律文件
+    - "*.md"
+  max_file_size: 100MB
+
+# 输出配置
+output:
+  report_format: markdown + html
+  data_format: json
+  report_path: "data/pipeline/dd/{project_id}/"
+  dimensions:
+    - dd-financial.md
+    - dd-technical.md
+    - dd-market.md
+    - dd-legal.md
+    - dd-report.md          # 综合报告
+
+# 尽调配置
+dd_config:
+  require_all_dimensions: true    # 四维必须全覆盖
+  allow_partial_report: false     # 不允许不完整的报告
+  human_review_required: true     # 尽调报告必须人工 review
+  valuation_is_reference: true    # 估值是参考，不是定价
+
+# 数值计算配置
+computation:
+  engine: python                  # 财务计算用 Python
+  sanity_checks: true             # 结果做合理性校验
+  show_assumptions: true          # 展示假设和计算过程
+
+# 跨工位通信
+events:
+  emits:
+    - dd_started             # 尽调启动 → Hub
+    - dd_dimension_completed # 单维度完成 → Hub
+    - dd_completed           # 尽调完成 → Hub/Portfolio Manager
+    - sector_feedback        # 行业洞察 → Sector Radar
+    - knowledge_store        # 尽调经验 → DeepBrain
+  listens:
+    - dd_approved            # 用户确认启动尽调
+    - sector_context_response # Sector Radar 行业数据

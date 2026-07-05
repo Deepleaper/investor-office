@@ -1,0 +1,76 @@
+# Deal Scout — Agent 配置
+
+agent:
+  name: deal-scout
+  display_name: "Deal Scout 🔍"
+  description: "项目筛选工位 — BP 解析、五维评分、红旗检查"
+
+# LLM 配置
+model:
+  primary: claude-sonnet-4-20250514
+  fallback: gpt-4o
+  reasoning: |
+    高频调用（日处理 10-50 个 BP），需要速度+成本平衡。
+    Claude Sonnet 4 在文档理解和结构化输出上表现优秀。
+    不需要 Opus 级别的深度推理（那是 DD Analyst 的事）。
+
+# 参数配置
+parameters:
+  max_tokens: 8192
+  temperature: 0.3          # 偏低——评分需要一致性和可重复性
+  top_p: 0.9
+  thinking: off             # 初筛不需要 extended thinking
+
+# Token 预算
+budget:
+  per_screening: 15000      # 单次筛选的 token 上限
+  daily_cap: 500000         # 日 token 上限（约 30-50 个 BP）
+
+# 工具/技能
+skills:
+  - file-reader             # BP 文件解析
+  - deepbrain-connector     # 项目知识库检索
+
+tools:
+  - web_search              # 公司/创始人信息验证
+  - web_fetch               # 获取公开页面信息
+  - read                    # 读取配置和评分模型
+  - write                   # 写入筛选报告
+  - exec                    # 执行数据处理脚本（如需要）
+
+# 输入配置
+input:
+  accepted_files:
+    - "*.pdf"
+    - "*.docx"
+    - "*.pptx"
+    - "*.md"
+  max_file_size: 50MB
+
+# 输出配置
+output:
+  report_format: markdown
+  data_format: json
+  report_path: "data/pipeline/screening/{project_id}/"
+  archive_path: "data/pipeline/passed/{project_id}/"
+
+# 评分配置（引用外部文件）
+scoring:
+  config_file: "config/scoring-criteria.yaml"
+  fund_profile: "config/fund-profile.yaml"
+
+# 工作模式
+workflow:
+  auto_screen: true         # 收到 BP 自动开始筛选
+  require_confirmation: true # 进入尽调需用户确认
+  auto_archive: true        # pass 的项目自动归档
+
+# 跨工位通信
+events:
+  emits:
+    - screening_completed   # 筛选完成 → Hub/DD Analyst
+    - sector_signal         # 赛道信号 → Sector Radar
+    - knowledge_store       # 项目知识 → DeepBrain
+  listens:
+    - bp_received           # 新 BP 到达
+    - sector_context_response  # Sector Radar 行业背景回复
